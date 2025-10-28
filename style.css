@@ -1,0 +1,107 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0a192f;
+  color: #e6f1ff;
+  font-family: 'Poppins', sans-serif;
+}
+
+.container {
+  width: 70%;
+  margin: 40px auto;
+  background-color: #112240;
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.4);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.circle {
+  width: 80px;
+  height: 80px;
+  border: 2px solid #64ffda;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: #64ffda;
+}
+
+h1 {
+  color: #64ffda;
+  margin: 0;
+}
+
+nav {
+  background-color: #0b2545;
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+nav a {
+  color: #64ffda;
+  text-decoration: none;
+  margin: 0 15px;
+  font-weight: bold;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+.section h2 {
+  color: #64ffda;
+  border-left: 4px solid #64ffda;
+  padding-left: 10px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  margin-bottom: 5px;
+}
+
+table {
+  width: 100%;
+  color: #e6f1ff;
+  border-collapse: collapse;
+}
+
+td {
+  padding: 6px 0;
+}
+
+.project-box {
+  background-color: #1d3557;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.project-box h3 {
+  margin: 0;
+  color: #64ffda;
+}
+
+.project-box a {
+  display: inline-block;
+  margin-top: 8px;
+  color: #64ffda;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.project-box a:hover {
+  text-decoration: underline;
+}

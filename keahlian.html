@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keahlian & Proyek</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0a192f;
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            transition: background 1s;
+        }
+
+        header {
+            background-color: #112240;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.2);
+        }
+
+        header h1 {
+            color: #64ffda;
+            margin: 0;
+        }
+
+        nav {
+            margin-top: 10px;
+        }
+
+        nav a {
+            color: #64ffda;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .content {
+            margin: 30px auto;
+            width: 80%;
+            background-color: #112240;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.3);
+        }
+
+        h2 {
+            color: #64ffda;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            margin: 10px 0;
+            font-size: 18px;
+        }
+
+        /* --- GAME SECTION --- */
+        #gameContainer {
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+
+        canvas {
+            background-color: #112240;
+            display: block;
+            margin: 20px auto;
+            border: 3px solid #64ffda;
+            border-radius: 10px;
+        }
+
+        button {
+            background-color: #64ffda;
+            color: #0a192f;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background-color: #52e0c4;
+            transform: scale(1.05);
+        }
+
+        #highScore {
+            color: gold;
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>💪 Keahlian Saya</h1>
+        <nav>
+            <a href="data pribadi.html">Data Pribadi</a>
+            <a href="keahlian.html">Keahlian</a>
+            <a href="pendidikan.html">Pendidikan</a>
+            <a href="kontak.html">Kontak</a>
+        </nav>
+    </header>
+
+    <div class="content">
+        <ul>
+            <li>🌐 Pemrograman Web (HTML, CSS, JavaScript)</li>
+            <li>🎮 Pembuatan Game Sederhana dengan JavaScript</li>
+        </ul>
+
+        <div class="project-box">
+            <h2>🎮 Proyek: Bola Tidak Boleh Jatuh</h2>
+            <p>Klik tombol di bawah ini untuk mencoba game hasil karya saya 👇</p>
+            <a onclick="tampilkanGame()" style="color:#64ffda; cursor:pointer;">Lihat Proyek</a>
+        </div>
+
+        <div id="gameContainer">
+            <h2>🏐 Bola Tidak Boleh Jatuh</h2>
+            <p>Gunakan tombol <b>←</b> dan <b>→</b> untuk menggerakkan papan.</p>
+            <canvas id="gameCanvas" width="700" height="400"></canvas>
+            <p id="score">Skor: 0 | <span id="highScore">High Score: 0</span></p>
+            <button onclick="startGame()">Mulai Ulang</button>
+        </div>
+    </div>
+
+    <script>
+        function tampilkanGame() {
+            document.getElementById("gameContainer").style.display = "block";
+            startGame();
+        }
+
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreDisplay = document.getElementById("score");
+        const highScoreDisplay = document.getElementById("highScore");
+
+        // Suara
+        const bounceSound = new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
+        const gameOverSound = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+
+        // Bola & papan
+        let ball = { x: 350, y: 200, radius: 10, dx: 3, dy: 3, color: "#64ffda" };
+        let paddle = { x: 300, y: 370, width: 100, height: 10, speed: 15 };
+
+        let leftPressed = false;
+        let rightPressed = false;
+        let score = 0;
+        let highScore = localStorage.getItem("highScore") || 0;
+        let level = 1;
+        let gameOver = false;
+
+        highScoreDisplay.textContent = "High Score: " + highScore;
+
+        function drawBall() {
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fillStyle = ball.color;
+            ctx.fill();
+            ctx.closePath();
+        }
+
+        function drawPaddle() {
+            ctx.fillStyle = "#64ffda";
+            ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+        }
+
+        function drawGameOver() {
+            ctx.font = "40px Arial";
+            ctx.fillStyle = "red";
+            ctx.fillText("Game Over!", canvas.width / 2 - 120, canvas.height / 2);
+        }
+
+        function randomColor() {
+            const colors = ["#64ffda", "#ff6f61", "#ffeb3b", "#00e5ff", "#ff4081", "#76ff03"];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function changeBackground() {
+            const bgColors = ["#112240", "#1b263b", "#202f46", "#2c3e50", "#17223b"];
+            document.body.style.backgroundColor = bgColors[(level - 1) % bgColors.length];
+        }
+
+        function flashEffect() {
+            canvas.style.borderColor = "white";
+            setTimeout(() => canvas.style.borderColor = "#64ffda", 100);
+        }
+
+        function update() {
+            if (gameOver) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBall();
+            drawPaddle();
+
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            if (leftPressed && paddle.x > 0) paddle.x -= paddle.speed;
+            if (rightPressed && paddle.x < canvas.width - paddle.width) paddle.x += paddle.speed;
+
+            if (ball.x + ball.radius > canvas.width || ball.x - ball.radius < 0) ball.dx = -ball.dx;
+            if (ball.y - ball.radius < 0) ball.dy = -ball.dy;
+
+            if (
+                ball.y + ball.radius > paddle.y &&
+                ball.x > paddle.x &&
+                ball.x < paddle.x + paddle.width
+            ) {
+                ball.dy = -ball.dy;
+                score++;
+                ball.color = randomColor();
+                bounceSound.play();
+                flashEffect();
+
+                if (score % 5 === 0) {
+                    level++;
+                    ball.dx *= 1.1;
+                    ball.dy *= 1.1;
+                    changeBackground();
+                }
+            }
+
+            if (ball.y + ball.radius > canvas.height) {
+                gameOver = true;
+                gameOverSound.play();
+                drawGameOver();
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem("highScore", highScore);
+                }
+            }
+
+            scoreDisplay.innerHTML = "Skor: " + score + " | <span id='highScore'>High Score: " + highScore + "</span>";
+            requestAnimationFrame(update);
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") leftPressed = true;
+            if (e.key === "ArrowRight") rightPressed = true;
+        });
+        document.addEventListener("keyup", (e) => {
+            if (e.key === "ArrowLeft") leftPressed = false;
+            if (e.key === "ArrowRight") rightPressed = false;
+        });
+
+        function startGame() {
+            score = 0;
+            level = 1;
+            gameOver = false;
+            ball.x = 350;
+            ball.y = 200;
+            ball.dx = 3;
+            ball.dy = 3;
+            ball.color = "#64ffda";
+            paddle.x = 300;
+            changeBackground();
+            update();
+        }
+    </script>
+</body>
+
+</html>
